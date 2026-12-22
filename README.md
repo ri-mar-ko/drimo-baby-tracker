@@ -10,61 +10,51 @@ When did she last eat? How long has he been asleep? Who changed the last diaper?
 
 It is a free, open-source web app for the first year with a baby. There is no company behind it and no Drimo account: you put your own copy online, and your family's records stay in your own Firebase project. No ads, no tracking, no subscription.
 
-**[Why Drimo](#why-drimo-and-not-an-app-from-the-store)** · **[What it does](#what-it-does)** · **[Try the demo](https://ri-mar-ko.github.io/drimo-baby-tracker/)** · **[Host it for your family](#host-it-for-your-family)** · **[User guide](docs/using-drimo.md)**
+**[Features](#features)** · **[Try the demo](https://ri-mar-ko.github.io/drimo-baby-tracker/)** · **[Host it for your family](#host-it-for-your-family)** · **[User guide](docs/using-drimo.md)**
 
-## Why Drimo and not an app from the store?
+## Features
 
-There are good baby trackers on Google Play, and most of them log the same things. These are the reasons to pick this one:
+**Sleep**
 
-- **It tells you when to wake the baby, and why.** When a feed is coming up, Drimo looks for the end of a sleep cycle before it, when sleep is lighter. It starts from the usual cycle for the age, and moves towards your baby's own after a few natural wake-ups. You see the cycles and the time window, not only a time.
-- **Everything is included.** Some store apps show ads or keep their sleep suggestions for subscribers. Drimo has no ads, no paid tier and nothing to unlock.
-- **Your records are in your own project.** They are not in an app company's database next to other families'. Google stores them for you, and [Ways to run Drimo](docs/ways-to-run.md) says exactly who can see what.
-- **You don't depend on an app company.** Nobody can close your copy, sell it or start charging for it. It does run on the free plans of Google and Cloudflare; a backup file holds your entries if you ever want to move.
-- **It shows numbers without judging you.** Days are compared with your baby's own past days, and age-based guidance names its sources.
-- **You can change it.** Hide the cards you don't use, or change the code itself.
+- Start and stop a sleep with one tap, or add it afterwards.
+- **When to wake:** if a feed is coming up, Drimo suggests waking the baby at the end of a sleep cycle, when sleep is lighter. It starts from the usual cycle for the age and moves towards your baby's own.
+- Night and day sleep, and how long the baby has been awake.
 
-|                        | Drimo                        | A typical store app                |
-| ---------------------- | ---------------------------- | ---------------------------------- |
-| Price                  | Free, everything included    | Often free with ads or a paid tier |
-| Where the records are  | Your own Firebase project    | Usually the app company's servers  |
-| Source code            | Open, yours to change        | Usually closed                     |
-| Getting started        | About an hour of setup, once | **Install and go**                 |
-| iPhone, several babies | iPhone untested, one baby    | **Often both**                     |
-| Help when it's stuck   | The guides and GitHub issues | **Often a support team**           |
+**Feeding**
 
-If you want something that works in two minutes, take a store app. If an hour of setup is worth having your own, read on.
+- Nursing timer for the left and right side, with the next side highlighted. Bottles and pumping with amounts.
+- **Feed by:** the latest time for the next feed, with the longest gap you choose for day and night. You can switch it off.
 
-## What it does
+**Diapers, growth and health**
 
-**Log with one thumb**
+- Wet, dirty or both: one tap and it's saved.
+- Weight, length and head circumference on the WHO percentile curves.
+- Tummy time, temperature, medicine, vitamin D, baths, meals, doctor visits, notes, and daily items of your own.
 
-- Start and stop sleep and breastfeeding timers, and log a diaper with one tap.
-- Home shows what is running now and when each thing last happened.
-- Tummy time, growth and a few health records have their place too.
+**The whole family**
 
-**Share the work**
+- One parent starts a timer, the other stops it. Every phone updates live, and each entry shows who logged it.
+- Invite the other parent, grandparents or a babysitter. A caregiver can log; a viewer only looks.
+- Optional reminders, also when the app is closed: time to wake, time to feed, a forgotten timer, daily items.
 
-- One parent starts a timer, the other stops it. Both phones update live.
-- Grandparents or a babysitter can join as a caregiver, who logs, or as a viewer, who only looks. People get in only with an invitation from a parent.
-- Optional push reminders reach each phone in its own language.
+**Overviews and the doctor**
 
-**Know what comes next**
+- Day, week and month charts, compared with your baby's own past days.
+- A report for the pediatrician: save it as a PDF, or send a read-only link that expires by itself.
 
-- A suggested time to wake the baby before the next feed is due, at the end of a sleep cycle.
-- A limit between feeds, counted from the start of a feed, with separate day and night gaps. You can switch it off.
+**Made for tired parents**
 
-**Look back**
+- Big buttons within reach of one thumb, and a dark theme that comes on by itself at night.
+- Undo after almost every tap.
+- Works offline and syncs when the phone is back online.
+- Arrange Home your way and hide the cards you don't use.
+- In English and Slovak.
 
-- Day, week and month views of sleep, feeding and diapers, compared with the baby's own past days.
-- Growth on the WHO percentile curves.
-- A printable summary for the pediatrician, or a read-only link that expires by itself.
+**Your data**
 
-**Keep your data**
-
-- It works offline and syncs when the phone is back online.
-- Save everything to a backup file or export it as CSV. A restore never overwrites an entry.
-
-The interface is in English and Slovak, in a light and a dark theme.
+- Stored in your own Firebase project. [Ways to run Drimo](docs/ways-to-run.md) says who can see what.
+- A backup file, a restore that never overwrites an entry, and a CSV export.
+- Free, with every feature included. The code is open, so you can change anything.
 
 <p align="center">
   <img src="docs/images/home-light.png" width="200" alt="Home in the light theme: the day at a glance, a running sleep timer and the suggested time to wake" />

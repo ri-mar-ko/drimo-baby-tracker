@@ -1,0 +1,9 @@
+# Single-package workspace; 'packages' keeps older pnpm (e.g. in CI) happy.
+packages:
+  - '.'
+allowBuilds:
+  esbuild: true
+  # Not needed: Firebase is initialised with an explicit config, and the
+  # protobufjs script is only a version check.
+  '@firebase/util': false
+  protobufjs: false

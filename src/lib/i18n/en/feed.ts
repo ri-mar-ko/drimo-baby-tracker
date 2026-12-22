@@ -1,0 +1,20 @@
+export const feed = {
+	breast: 'Nursing',
+	bottle: 'Bottle',
+	pump: 'Pumping',
+	left: 'Left',
+	right: 'Right',
+	leftShort: 'L',
+	rightShort: 'R',
+	both: 'Both',
+	pause: 'Pause',
+	resume: 'Resume',
+	done: 'Done',
+	startWith: 'Start',
+	next: 'Next',
+	last: 'Last',
+	total: 'Total',
+	breastMilk: 'Breast milk',
+	formula: 'Formula',
+	feedBy: 'Feed by'
+};

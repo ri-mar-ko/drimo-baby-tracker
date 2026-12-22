@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root,
+[data-theme='light'] {
+	--bg: #f6f5f2;
+	--card: #ffffff;
+	--card-2: #f1efea;
+	--ink: #1e1d1a;
+	--muted: #7a776f;
+	--line: #e8e5de;
+	--paper: #ffffff;
+	--accent: #f5d547;
+	--accent-ink: #1e1d1a;
+	/* Who logged it: mum and dad. */
+	--mom: #f29bb8;
+	--dad: #7db8ea;
+	--sleep: #8796ef;
+	--sleep-soft: #e8ebfd;
+	--feed: #ec8b7c;
+	--feed-soft: #fce8e3;
+	--diaper: #4fb3a1;
+	--diaper-soft: #dcf1ec;
+	--tummy: #9cbd5c;
+	--tummy-soft: #ecf3dc;
+	--shadow: 0 1px 2px rgb(30 29 26 / 0.04), 0 10px 30px -8px rgb(30 29 26 / 0.1);
+	/* Chart series colours, validated with the dataviz palette checker. */
+	--c-wet: #0f9f86;
+	--c-dirty: #c98f0a;
+	--c-night: #5f6fdc;
+	--c-day: #a2adf2;
+	--c-feed: #e2674f;
+	/* A comparison that went up or down: green and red dark enough for a small icon. */
+	--up: #15803d;
+	--down: #c2331f;
+	/* The "+" button: baby blue, clearly apart from the sleep indigo. */
+	--fab: #8cc8f0;
+	--fab-ink: #1e1d1a;
+	color-scheme: light;
+}
+
+/* Warm, dim night theme: no bright whites at 3am. */
+[data-theme='dark'] {
+	--bg: #14120e;
+	--card: #201d18;
+	--card-2: #2a2620;
+	--ink: #ebe4d8;
+	--muted: #a39c90;
+	--line: #3d382f;
+	--paper: #3a352d;
+	--accent: #d9b93d;
+	--accent-ink: #1a1813;
+	--mom: #cf7f9c;
+	--dad: #6aa3d6;
+	--sleep: #7682c9;
+	--sleep-soft: #272a42;
+	--feed: #cf8274;
+	--feed-soft: #3a2621;
+	--diaper: #4a9a8b;
+	--diaper-soft: #1d3530;
+	--tummy: #8aa654;
+	--tummy-soft: #2a331c;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+	--c-wet: #1f9d86;
+	--c-dirty: #b5841c;
+	--c-night: #7d89d6;
+	--c-day: #646dbd;
+	--c-feed: #e8836f;
+	--up: #6fcf97;
+	--down: #f08a7c;
+	--fab: #7db6e0;
+	--fab-ink: #14120e;
+	color-scheme: dark;
+}
+
+@theme inline {
+	--color-bg: var(--bg);
+	--color-card: var(--card);
+	--color-card-2: var(--card-2);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
+	--color-accent: var(--accent);
+	--color-accent-ink: var(--accent-ink);
+	--color-sleep: var(--sleep);
+	--color-sleep-soft: var(--sleep-soft);
+	--color-feed: var(--feed);
+	--color-feed-soft: var(--feed-soft);
+	--color-diaper: var(--diaper);
+	--color-diaper-soft: var(--diaper-soft);
+	--color-tummy: var(--tummy);
+	--color-tummy-soft: var(--tummy-soft);
+	--shadow-card: var(--shadow);
+	--color-up: var(--up);
+	--color-down: var(--down);
+	--font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+	background: var(--bg);
+	-webkit-tap-highlight-color: transparent;
+	overscroll-behavior-y: none;
+	/* Swipe animations shift content sideways; never let that widen the page. */
+	overflow-x: clip;
+}
+
+body {
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* In the base layer, so a utility on a button wins: the drag handles are
+   buttons with touch-none, and outside a layer this rule beat it (the page
+   scrolled under the finger instead of the card moving). */
+@layer base {
+	button {
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+}
+
+.tnum {
+	font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+	scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+@utility btn-primary {
+	display: flex;
+	height: 3.5rem;
+	width: 100%;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border-radius: 9999px;
+	background: var(--ink);
+	color: var(--bg);
+	font-weight: 600;
+	font-size: 1rem;
+	transition: transform 120ms;
+	&:active {
+		transform: scale(0.98);
+	}
+	&:disabled {
+		opacity: 0.35;
+		cursor: not-allowed;
+		transform: none;
+	}
+}
+
+/* The save button of an entry sheet: stays in reach at the bottom while the
+   sheet is taller than the screen (time wheels or a calendar open). */
+@utility sheet-save {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	margin-inline: -1rem;
+	padding: 0.75rem 1rem 0.25rem;
+	background: linear-gradient(to top, var(--bg) 72%, transparent);
+}
+
+@utility btn-ghost {
+	display: flex;
+	height: 3rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: 9999px;
+	padding-inline: 1.25rem;
+	font-weight: 500;
+	font-size: 0.875rem;
+	color: var(--muted);
+}

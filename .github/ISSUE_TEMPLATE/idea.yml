@@ -1,0 +1,27 @@
+name: An idea
+description: Something the app could do, or do differently.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Drimo is kept minimal on purpose: one thumb, one or two taps, and new features are opt-in. Many ideas are declined to keep it that way, so a short description of the problem helps more than a design.
+        **Never post real family data.**
+  - type: textarea
+    id: problem
+    attributes:
+      label: The situation
+      description: What were you trying to do with the baby, and where did the app get in the way or fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Before you send
+      options:
+        - label: This is not medical advice, a dose or a diagnosis. The app gives sourced information only.
+          required: true

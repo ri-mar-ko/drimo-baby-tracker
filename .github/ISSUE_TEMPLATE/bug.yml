@@ -1,0 +1,53 @@
+name: Something is wrong
+description: A screen looks broken, a number is wrong, or something does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post real family data.** No real names, birth dates, photos or entries, and no Firebase project IDs or keys.
+        Use the demo data for screenshots (sign-in screen → demo). For a security problem, see SECURITY.md instead of opening an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: From the demo data if you can.
+      placeholder: |
+        1. Open the demo, sample family "Newborn"
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: Pixel 8, Chrome 143, installed to the home screen
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options:
+        - English
+        - Slovak
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Profile → Help and about shows the version at the bottom. The commit, if you host it yourself.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: From the demo data only.

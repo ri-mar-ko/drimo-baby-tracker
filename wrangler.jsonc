@@ -1,0 +1,26 @@
+{
+	// Cloudflare Workers: the static SPA, plus a cron that sends push reminders
+	// (src/worker). Secrets FIREBASE_SERVICE_ACCOUNT and VAPID_PRIVATE_KEY are
+	// set in the Cloudflare dashboard, see docs/self-hosting.md.
+	// The Worker's name; it becomes part of your *.workers.dev address.
+	"name": "drimo",
+	"main": "src/worker/index.ts",
+	"compatibility_date": "2026-10-29",
+	"assets": {
+		"directory": "./build",
+		"binding": "ASSETS",
+		// Unknown paths (e.g. /overview/sleep, /join?…) serve index.html.
+		"not_found_handling": "single-page-application"
+	},
+	"triggers": {
+		"crons": ["* * * * *"]
+	},
+	"vars": {
+		// Push services use this to reach you about your reminders: your app's
+		// address or a mailto: link.
+		"VAPID_SUBJECT": "mailto:you@example.com"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

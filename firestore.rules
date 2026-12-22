@@ -1,0 +1,257 @@
+rules_version = '2';
+
+// Who can read and write what. Publish this file as it is: there is nothing
+// in it to edit.
+//
+// The first person who signs in and sets up a baby owns this installation.
+// From then on nobody else can start a family here; people get in only with
+// an invitation link from a parent, which works once and for a week.
+// To start over, delete the `install` collection in the Firebase console.
+//
+// install/main: { owner, workspace }
+// users/{uid}: { workspaceId, name, email }
+// workspaces/{wid}: { name, createdBy, memberIds, members: { [uid]: { name, initial, role } }, baby, lastInvite }
+// workspaces/{wid}/invites/{code}: { createdBy, role, expiresAt }
+// workspaces/{wid}/events/{id}: { id, type, start, end, data, note, createdBy, createdAt, updatedBy, updatedAt, deleted, syncedAt }
+// push/{wid}: { basis, items, devices: { [id]: { uid, sub, leads, lang, test } }, sent, cron }
+// shares/{token}: { wid, createdBy, createdAt, expiresAt, topics, baby, report }
+//
+// Roles: 'parent' (everything), 'carer' (entries only), 'viewer' (reads).
+// A member without a role is a parent.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function installPath() {
+      return /databases/$(database)/documents/install/main;
+    }
+
+    function wsPath(wid) {
+      return /databases/$(database)/documents/workspaces/$(wid);
+    }
+
+    function ws(wid) {
+      return get(wsPath(wid)).data;
+    }
+
+    function isMember(wid) {
+      return signedIn() && request.auth.uid in ws(wid).memberIds;
+    }
+
+    function roleIn(data, uid) {
+      return data.members[uid].get('role', 'parent');
+    }
+
+    function isParent(wid) {
+      return isMember(wid) && roleIn(ws(wid), request.auth.uid) == 'parent';
+    }
+
+    // Parents and caregivers (`carer`) write entries; a viewer doesn't.
+    function canLog(wid) {
+      return isMember(wid) && roleIn(ws(wid), request.auth.uid) != 'viewer';
+    }
+
+    function invitePath(wid, code) {
+      return /databases/$(database)/documents/workspaces/$(wid)/invites/$(code);
+    }
+
+    // At most 2 parents and 6 others. Rules can't loop over the map, so the
+    // total is capped here (8) and the split is kept by the two paths that add
+    // or change a role: joining (the invitation's role) and a parent's edit,
+    // both of which the app refuses when that side is full. A ninth member is
+    // impossible; a third parent would need a parent to craft the request.
+    function withinCap() {
+      return request.resource.data.memberIds.size() <= 8;
+    }
+
+    // A parent edits the profile, the roles and the member list. The person
+    // who started the family stays, and stays a parent; the parent making the
+    // change can't remove or demote themselves either. People are added by
+    // invitation only, never here.
+    function isParentEdit() {
+      return request.auth.uid in resource.data.memberIds
+        && roleIn(resource.data, request.auth.uid) == 'parent'
+        && request.resource.data.createdBy == resource.data.createdBy
+        && resource.data.createdBy in request.resource.data.memberIds
+        && request.auth.uid in request.resource.data.memberIds
+        && roleIn(request.resource.data, request.auth.uid) == 'parent'
+        && (roleIn(resource.data, resource.data.createdBy) != 'parent'
+          || roleIn(request.resource.data, resource.data.createdBy) == 'parent')
+        && resource.data.memberIds.hasAll(request.resource.data.memberIds)
+        && request.resource.data.members.keys().toSet() == request.resource.data.memberIds.toSet()
+        && withinCap();
+    }
+
+    // Someone adds themselves, and only themselves, with an invitation that
+    // exists and hasn't expired, in the role it was made for. The invitation is
+    // used up in the same write (it must be gone afterwards), so one link
+    // admits one person and a removed member can't walk back in with it.
+    function isJoining(wid) {
+      let code = request.resource.data.lastInvite;
+      let me = request.resource.data.members[request.auth.uid];
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'members', 'lastInvite'])
+        && !(request.auth.uid in resource.data.memberIds)
+        && request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().union([request.auth.uid].toSet())
+        && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && me.keys().hasOnly(['name', 'initial', 'role'])
+        && me.name is string && me.name.size() <= 80
+        && me.initial is string && me.initial.size() <= 8
+        && exists(invitePath(wid, code))
+        && get(invitePath(wid, code)).data.expiresAt > request.time
+        && me.role == get(invitePath(wid, code)).data.role
+        && !existsAfter(invitePath(wid, code))
+        && withinCap();
+    }
+
+    // The delete that belongs to a join: the same write makes this person a
+    // member with this very invitation.
+    function isUsingInvite(wid, code) {
+      return signedIn()
+        && !(request.auth.uid in ws(wid).memberIds)
+        && request.auth.uid in getAfter(wsPath(wid)).data.memberIds
+        && getAfter(wsPath(wid)).data.lastInvite == code;
+    }
+
+    // This installation's one family, claimed by whoever starts it. Written
+    // once, together with the family itself, and never changed.
+    match /install/main {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['owner', 'workspace'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.workspace is string
+        && getAfter(wsPath(request.resource.data.workspace)).data.createdBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Which family an account belongs to. Written only together with joining
+    // or starting that family, so a stranger's sign-in stores nothing; set to
+    // null by a member who was removed.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['workspaceId', 'name', 'email'])
+        && (request.resource.data.workspaceId == null
+          ? resource != null
+          : request.auth.uid in getAfter(wsPath(request.resource.data.workspaceId)).data.memberIds);
+    }
+
+    // Planned push reminders and each phone's push settings. The phones write
+    // the plan (`items`, `basis`) and their own entry in `devices`; `sent` and
+    // `cron` are the cron's, which runs as a service account that these rules
+    // don't apply to. A plan made from older data (lower basis) is refused, so
+    // a phone that hasn't synced yet can't overwrite a fresher one, and a basis
+    // from the future is refused, so nobody can lock the plan. A viewer writes
+    // only `devices`.
+    // Known limit: `devices` is one map, so any member could overwrite another
+    // phone's subscription. That stops that phone's reminders, nothing more.
+    function validPush() {
+      let basis = request.resource.data.get('basis', 0);
+      return basis is number
+        && basis <= request.time.toMillis() + 86400000
+        && request.resource.data.get('devices', {}).size() <= 16;
+    }
+
+    // A write that leaves the plan alone (a phone saving its own settings)
+    // isn't refused for a basis that was stored before these checks existed.
+    function keepsBasis() {
+      return request.resource.data.get('basis', 0) == resource.data.get('basis', 0)
+        && request.resource.data.get('devices', {}).size() <= 16;
+    }
+
+    match /push/{wid} {
+      allow read: if isMember(wid);
+      allow create: if isMember(wid) && validPush()
+        && request.resource.data.keys().hasOnly(
+          canLog(wid) ? ['items', 'basis', 'devices'] : ['devices']);
+      allow update: if isMember(wid) && (keepsBasis() || validPush())
+        && request.resource.data.get('basis', 0) >= resource.data.get('basis', 0)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          canLog(wid) ? ['items', 'basis', 'devices'] : ['devices']);
+      allow delete: if false;
+    }
+
+    match /workspaces/{wid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      // Whoever starts the family is its first parent. Only once per
+      // installation: the same write claims it (install/main), and that
+      // document can't be written a second time.
+      allow create: if signedIn()
+        && !exists(installPath())
+        && getAfter(installPath()).data.workspace == wid
+        && getAfter(installPath()).data.owner == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid].role == 'parent';
+      allow update: if signedIn() && (isParentEdit() || isJoining(wid));
+      allow delete: if false;
+
+      // The code is the secret: only parents can read or list invitations.
+      match /invites/{code} {
+        allow read: if isParent(wid);
+        allow create: if isParent(wid)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.role in ['parent', 'carer', 'viewer']
+          && request.resource.data.expiresAt is timestamp
+          && request.resource.data.expiresAt < request.time + duration.value(8, 'd');
+        allow update: if false;
+        // A parent takes an invitation back; joining uses it up.
+        allow delete: if isParent(wid) || isUsingInvite(wid, code);
+      }
+
+      // Parents and caregivers may edit any entry; who logged it is fixed.
+      // Deletes are soft (deleted: true) so they sync to the other phones.
+      // A parent may also save an entry under another member's name: that is
+      // how a backup is restored without every entry becoming the restorer's.
+      // `syncedAt` is the server's time, never the phone's: the phones ask only
+      // for entries synced since their last visit, and one dated in the future
+      // would hide everything after it.
+      function validEvent(eventId) {
+        let e = request.resource.data;
+        return e.id == eventId
+          && e.type is string
+          && e.start is number
+          && (e.end == null || e.end is number)
+          && e.data is map
+          && e.updatedAt is number
+          && e.syncedAt == request.time;
+      }
+
+      match /events/{eventId} {
+        allow read: if isMember(wid);
+        allow create: if canLog(wid)
+          && validEvent(eventId)
+          && (request.resource.data.createdBy == request.auth.uid
+            || (isParent(wid) && request.resource.data.createdBy in ws(wid).memberIds));
+        allow update: if canLog(wid)
+          && validEvent(eventId)
+          && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if false;
+      }
+    }
+
+    // A report link is a snapshot under an unguessable token. Whoever has the
+    // token reads that one document until it expires; nobody can list them
+    // except the family's parents, who create and cancel them. No updates: a
+    // new link is a new snapshot.
+    match /shares/{token} {
+      allow get: if resource.data.expiresAt > request.time
+        || (signedIn() && isParent(resource.data.wid));
+      allow list: if signedIn() && isParent(resource.data.wid);
+      allow create: if request.resource.data.wid is string
+        && isParent(request.resource.data.wid)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.expiresAt is timestamp
+        // At most 31 days, so a forgotten link doesn't live for ever.
+        && request.resource.data.expiresAt < request.time + duration.value(31, 'd');
+      allow update: if false;
+      allow delete: if signedIn() && isParent(resource.data.wid);
+    }
+  }
+}

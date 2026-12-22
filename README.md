@@ -19,26 +19,31 @@ It is a free, open-source web app for the first year with a baby. There is no co
 - Start and stop a sleep with one tap, or add it afterwards.
 - **When to wake:** if a feed is coming up, Drimo suggests waking the baby at the end of a sleep cycle, when sleep is lighter. It starts from the usual cycle for the age and moves towards your baby's own.
 - Night and day sleep, and how long the baby has been awake.
+- From about 3 months, when the baby usually falls asleep and how long such a sleep usually lasts, from your own entries.
 
 **Feeding**
 
 - Nursing timer for the left and right side, with the next side highlighted. Bottles and pumping with amounts.
 - **Feed by:** the latest time for the next feed, with the longest gap you choose for day and night. You can switch it off.
+- A newborn rule: at most 3 hours between feeds for the first 2 weeks and until the baby is back to birth weight.
 
 **Diapers, growth and health**
 
-- Wet, dirty or both: one tap and it's saved.
+- Wet, dirty or both: one tap and it's saved. Add a stool color or a note if you want.
 - Weight, length and head circumference on the WHO percentile curves.
 - Tummy time, temperature, medicine, vitamin D, baths, meals, doctor visits, notes, and daily items of your own.
+- Notes on when to call the pediatrician, for example for a temperature from 38 °C or an unusual stool color.
+- What is usual for the baby's age, with sources.
 
 **The whole family**
 
 - One parent starts a timer, the other stops it. Every phone updates live, and each entry shows who logged it.
 - Invite the other parent, grandparents or a babysitter. A caregiver can log; a viewer only looks.
-- Optional reminders, also when the app is closed: time to wake, time to feed, a forgotten timer, daily items.
+- Optional reminders, also when the app is closed: time to wake, time to feed, sleep soon, a forgotten timer, daily items.
 
 **Overviews and the doctor**
 
+- A journal of every entry, day by day, filtered by type or by who logged it.
 - Day, week and month charts, compared with your baby's own past days.
 - A report for the pediatrician: save it as a PDF, or send a read-only link that expires by itself.
 
@@ -48,6 +53,7 @@ It is a free, open-source web app for the first year with a baby. There is no co
 - Undo after almost every tap.
 - Works offline and syncs when the phone is back online.
 - Arrange Home your way and hide the cards you don't use.
+- Installs on the home screen like an app, with shortcuts for sleep, feeding and diapers, and updates itself.
 - In English and Slovak.
 
 **Your data**

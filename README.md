@@ -10,7 +10,7 @@ When did she last eat? How long has he been asleep? Who changed the last diaper?
 
 It is a free, open-source web app for the first year with a baby. There is no company behind it and no Drimo account: you put your own copy online, and your family's records stay in your own Firebase project. No ads, no tracking, no subscription.
 
-**[Why Drimo](#why-drimo-and-not-an-app-from-the-store)** · **[What it does](#what-it-does)** · **[Try the demo](#try-it)** · **[Host it for your family](#host-it-for-your-family)** · **[User guide](docs/using-drimo.md)**
+**[Why Drimo](#why-drimo-and-not-an-app-from-the-store)** · **[What it does](#what-it-does)** · **[Try the demo](https://ri-mar-ko.github.io/drimo-baby-tracker/)** · **[Host it for your family](#host-it-for-your-family)** · **[User guide](docs/using-drimo.md)**
 
 ## Why Drimo and not an app from the store?
 
@@ -86,14 +86,16 @@ The interface is in English and Slovak, in a light and a dark theme.
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.17 or newer and [pnpm](https://pnpm.io/installation). In a copy of this repository, run:
+**[Open the demo in your browser](https://ri-mar-ko.github.io/drimo-baby-tracker/)**, best on a phone, and choose **Try it with demo data**. It needs no account, and everything you tap stays in that browser. It is only for looking around, so don't keep real records in it.
+
+To run it on your own computer, you need [Node.js](https://nodejs.org) 22.17 or newer and [pnpm](https://pnpm.io/installation). In a copy of this repository, run:
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 at phone width and choose **Try it with demo data**. The demo needs no account and no setup, and it stores everything in your browser. The screenshots above are from it.
+Open http://localhost:5173 at phone width and choose **Try it with demo data**. The screenshots above are from the demo.
 
 ## Host it for your family
 
